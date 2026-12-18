@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="mr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Option Predictor Pro - option chain and gamma radar dashboard">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <title>Option Predictor Pro</title>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">⌁</div><div><strong>OPTION PREDICTOR PRO</strong><small>Mobile Market Intelligence</small></div></div>
+  <span class="pill demo" id="connection">DEMO MODE</span>
+</header>
+<main>
+  <section class="intro">
+    <div><p class="eyebrow">MARKET CONTROL CENTER</p><h1>Gamma Radar</h1><p class="muted">CE आणि PE दोन्ही बाजूंचे निरीक्षण</p></div>
+    <button class="iconbtn" id="installBtn" hidden>＋ Install</button>
+  </section>
+
+  <nav class="tabs" aria-label="Instruments">
+    <button class="tab active" data-symbol="NIFTY">NIFTY</button>
+    <button class="tab" data-symbol="BANKNIFTY">BANKNIFTY</button>
+    <button class="tab" data-symbol="SENSEX">SENSEX</button>
+    <button class="tab" data-symbol="CRUDEOIL">CRUDEOIL</button>
+  </nav>
+
+  <section class="price-card">
+    <div class="price-head"><div><span class="muted" id="selectedSymbol">NIFTY</span><h2 id="spot">--</h2></div><span class="pill neutral" id="marketState">डेटा जोडलेला नाही</span></div>
+    <div class="metrics">
+      <div><small>ATM PCR</small><b id="pcr">--</b></div>
+      <div><small>ATM IV</small><b id="iv">--</b></div>
+      <div><small>CE Premium</small><b id="cePremium">--</b></div>
+      <div><small>PE Premium</small><b id="pePremium">--</b></div>
+    </div>
+    <p class="footnote">ही स्क्रीन सध्या Demo आहे. आकडे किंवा signals बनावट दाखवले जात नाहीत.</p>
+  </section>
+
+  <section class="section-head"><div><p class="eyebrow">DUAL-SIDE MONITOR</p><h2>Gamma Radar</h2></div><span class="pill neutral">3s + 1m design</span></section>
+  <div class="radar-grid">
+    <article class="radar ce">
+      <div class="radar-title"><span>CE RADAR</span><span class="dot"></span></div>
+      <h3 id="ceStatus">डेटा प्रतीक्षेत</h3><p class="muted">Call-side buildup</p>
+      <div class="radar-line"><span>Gamma</span><b id="ceGamma">--</b></div>
+      <div class="radar-line"><span>Delta change</span><b id="ceDelta">--</b></div>
+      <div class="radar-line"><span>Premium speed</span><b id="ceSpeed">--</b></div>
+    </article>
+    <article class="radar pe">
+      <div class="radar-title"><span>PE RADAR</span><span class="dot"></span></div>
+      <h3 id="peStatus">डेटा प्रतीक्षेत</h3><p class="muted">Put-side buildup</p>
+      <div class="radar-line"><span>Gamma</span><b id="peGamma">--</b></div>
+      <div class="radar-line"><span>Delta change</span><b id="peDelta">--</b></div>
+      <div class="radar-line"><span>Premium speed</span><b id="peSpeed">--</b></div>
+    </article>
+  </div>
+
+  <section class="section-head"><div><p class="eyebrow">SIGNAL ENGINE</p><h2>Market Analysis</h2></div></section>
+  <div class="signal-card">
+    <div class="signal-row"><span>Early Warning</span><b class="muted" id="earlySignal">डेटा उपलब्ध नाही</b></div>
+    <div class="signal-row"><span>Confirmed Alert</span><b class="muted" id="confirmedSignal">डेटा उपलब्ध नाही</b></div>
+    <div class="signal-row"><span>Direction</span><b class="muted" id="direction">--</b></div>
+    <div class="signal-row"><span>Confidence</span><b class="muted" id="confidence">--</b></div>
+    <p class="footnote">Confirmed Alert साठी एकापेक्षा अधिक स्वतंत्र संकेत आणि 1-मिनिट पुष्टी आवश्यक आहे. API जोडल्याशिवाय कोणताही signal तयार होत नाही.</p>
+  </div>
+
+  <section class="section-head"><div><p class="eyebrow">DATA MODULES</p><h2>Option Chain Inputs</h2></div></section>
+  <div class="module-grid">
+    <div>ITM / ATM / OTM <b>--</b></div><div>OI / Change in OI <b>--</b></div>
+    <div>Delta / Gamma <b>--</b></div><div>Theta / Vega <b>--</b></div>
+    <div>IV / IV Change <b>--</b></div><div>PCR / Volume PCR <b>--</b></div>
+  </div>
+
+  <section class="section-head"><div><p class="eyebrow">SETTINGS</p><h2>Connection & Alerts</h2></div></section>
+  <section class="settings">
+    <div class="setting"><div><b>Early Warning</b><small>संभाव्य buildup सूचना</small></div><label class="switch"><input type="checkbox" id="earlyToggle" checked><span></span></label></div>
+    <div class="setting"><div><b>Confirmed Alert</b><small>1-मिनिट पुष्टी झाल्यावर</small></div><label class="switch"><input type="checkbox" id="confirmToggle" checked><span></span></label></div>
+    <div class="setting"><div><b>Monitoring target</b><small>WebSocket ticks + 1-minute aggregation</small></div><span class="pill neutral">3s / 1m</span></div>
+    <button class="widebtn" id="notifyBtn">Browser Notifications सक्षम करा</button>
+    <p class="footnote">Notification permission हा फक्त browser control आहे. Live alerts साठी Dhan feed आणि backend अजून जोडणे आवश्यक आहे.</p>
+  </section>
+
+  <section class="notice">
+    <b>महत्त्वाची सूचना</b>
+    <p>हे installable dashboard prototype आहे; Dhan शी live connection नाही. Gamma, IV, PCR आणि option premium चे वास्तविक मूल्य फक्त अधिकृत feed जोडल्यावर दिसेल. कोणताही signal हमखास नफा किंवा पुढील किंमत सांगत नाही. आधी paper trading व backtesting करा.</p>
+  </section>
+</main>
+<footer>OPTION PREDICTOR PRO · Prototype v0.1</footer>
+<script src="app.js"></script>
+</body>
+</html>
