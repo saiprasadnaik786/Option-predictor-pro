@@ -94,6 +94,55 @@ function analyzeOptionChain(result) {
   const ce = chain[String(atm)]?.ce || {};
   const pe = chain[String(atm)]?.pe || {};
 
+  // OPTION CHAIN TABLE
+  let section = document.getElementById("optionChainSection");
+
+  if (!section) {
+    section = document.createElement("section");
+    section.id = "optionChainSection";
+    section.className = "signal-card";
+    document.querySelector("main").appendChild(section);
+  }
+
+  const nearby = [...strikes]
+    .sort((a, b) => a - b)
+    .filter(k => Math.abs(k - atm) <= 500)
+    .slice(0, 21);
+
+  const rows = nearby.map(k => {
+    const item = chain[String(k)] || {};
+    const c = item.ce || {};
+    const p = item.pe || {};
+    const type = k === atm ? "ATM" : k < spot ? "ITM" : "OTM";
+
+    return `<tr>
+      <td>${k} ${type}</td>
+      <td>${number(c.last_price)}</td>
+      <td>${Number(c.oi || 0).toLocaleString("en-IN")}</td>
+      <td>${number(c.greeks?.delta, 3)}</td>
+      <td>${number(c.greeks?.gamma, 5)}</td>
+      <td>${number(p.last_price)}</td>
+      <td>${Number(p.oi || 0).toLocaleString("en-IN")}</td>
+      <td>${number(p.greeks?.delta, 3)}</td>
+      <td>${number(p.greeks?.gamma, 5)}</td>
+    </tr>`;
+  }).join("");
+
+  section.innerHTML = `
+    <h2>Option Chain - ${current}</h2>
+    <p>ATM Strike: ${atm} | Spot: ${number(spot)}</p>
+    <div style="overflow-x:auto">
+      <table style="width:100%;min-width:850px">
+        <thead><tr>
+          <th>Strike</th><th>CE LTP</th><th>CE OI</th>
+          <th>CE Delta</th><th>CE Gamma</th>
+          <th>PE LTP</th><th>PE OI</th>
+          <th>PE Delta</th><th>PE Gamma</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+
   let totalCE = 0;
   let totalPE = 0;
 
