@@ -47,7 +47,7 @@ def get_ltp(exchange_segment: str, security_id: str):
     }
 
     payload = {
-        exchange_segment: [str(security_id)]
+        exchange_segment: [int(security_id)]
     }
 
     try:
