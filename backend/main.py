@@ -63,5 +63,5 @@ def get_ltp(exchange_segment: str, security_id: str):
     except requests.RequestException as error:
         raise HTTPException(
             status_code=502,
-            detail=f"Dhan API error: {str(error)}"
+            detail=f"Dhan API error: {str(error)} | Response: {response.text}"
         )
