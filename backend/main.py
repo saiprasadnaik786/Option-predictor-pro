@@ -1,6 +1,9 @@
 
 import os
+import time
+import threading
 import requests
+
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -20,13 +23,28 @@ DHAN_CLIENT_ID = os.getenv("DHAN_CLIENT_ID")
 DHAN_ACCESS_TOKEN = os.getenv("DHAN_ACCESS_TOKEN")
 BASE_URL = "https://api.dhan.co/v2"
 
+cache = {}
+cache_lock = threading.Lock()
+option_lock = threading.Lock()
+last_option_request = 0.0
 
-def dhan_post(endpoint, payload):
+
+def dhan_post(endpoint, payload, cache_seconds=0):
+    global last_option_request
+
     if not DHAN_CLIENT_ID or not DHAN_ACCESS_TOKEN:
         raise HTTPException(
             status_code=503,
             detail="Dhan API credentials not configured"
         )
+
+    key = (endpoint, str(sorted(payload.items())))
+
+    if cache_seconds:
+        with cache_lock:
+            item = cache.get(key)
+            if item and time.time() - item["time"] < cache_seconds:
+                return item["data"]
 
     headers = {
         "access-token": DHAN_ACCESS_TOKEN,
@@ -36,12 +54,27 @@ def dhan_post(endpoint, payload):
     }
 
     try:
-        response = requests.post(
-            BASE_URL + endpoint,
-            headers=headers,
-            json=payload,
-            timeout=20
-        )
+        if endpoint == "/optionchain":
+            with option_lock:
+                wait = 3.2 - (time.monotonic() - last_option_request)
+                if wait > 0:
+                    time.sleep(wait)
+
+                last_option_request = time.monotonic()
+
+                response = requests.post(
+                    BASE_URL + endpoint,
+                    headers=headers,
+                    json=payload,
+                    timeout=20
+                )
+        else:
+            response = requests.post(
+                BASE_URL + endpoint,
+                headers=headers,
+                json=payload,
+                timeout=20
+            )
 
         if response.status_code != 200:
             raise HTTPException(
@@ -49,7 +82,16 @@ def dhan_post(endpoint, payload):
                 detail=response.text
             )
 
-        return response.json()
+        data = response.json()
+
+        if cache_seconds:
+            with cache_lock:
+                cache[key] = {
+                    "time": time.time(),
+                    "data": data
+                }
+
+        return data
 
     except requests.RequestException as error:
         raise HTTPException(status_code=502, detail=str(error))
@@ -89,7 +131,8 @@ def get_expiry_list(
         {
             "UnderlyingScrip": underlying_scrip,
             "UnderlyingSeg": underlying_seg
-        }
+        },
+        cache_seconds=60
     )
 
 
@@ -105,5 +148,6 @@ def get_option_chain(
             "UnderlyingScrip": underlying_scrip,
             "UnderlyingSeg": underlying_seg,
             "Expiry": expiry
-        }
+        },
+        cache_seconds=3
     )
