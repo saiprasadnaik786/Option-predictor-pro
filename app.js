@@ -36,8 +36,18 @@ async function api(path) {
 
 function setStatus(text, type = "neutral") {
   show("marketState", text);
+
   const el = $("marketState");
   if (el) el.className = "pill " + type;
+
+  const connection = $("connection");
+  if (connection) {
+    connection.textContent =
+      text === "LIVE DATA" ? "DHAN API CONNECTED" : text.toUpperCase();
+
+    connection.className =
+      "pill " + (text === "LIVE DATA" ? "live" : type);
+  }
 }
 
 function resetDashboard() {
