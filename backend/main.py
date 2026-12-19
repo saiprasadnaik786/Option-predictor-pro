@@ -1,0 +1,38 @@
+import os
+import requests
+from fastapi import FastAPI, HTTPException
+
+app = FastAPI(title="Option Predictor Pro API")
+
+DHAN_CLIENT_ID = os.getenv("DHAN_CLIENT_ID")
+DHAN_ACCESS_TOKEN = os.getenv("DHAN_ACCESS_TOKEN")
+
+@app.get("/")
+def home():
+    return {"status": "running", "app": "Option Predictor Pro"}
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+@app.get("/ltp")
+def get_ltp(exchange_segment: str, security_id: str):
+    if not DHAN_CLIENT_ID or not DHAN_ACCESS_TOKEN:
+        raise HTTPException(status_code=500, detail="Dhan credentials not configured")
+
+    url = "https://api.dhan.co/v2/marketfeed/ltp"
+    headers = {
+        "access-token": DHAN_ACCESS_TOKEN,
+        "client-id": DHAN_CLIENT_ID,
+        "Content-Type": "application/json"
+    }
+    payload = {exchange_segment: [str(security_id)]}
+
+    try:
+        response = requests.post(
+            url, headers=headers, json=payload, timeout=15
+        )
+        response.raise_for_status()
+        return response.json()
+    except requests.RequestException as e:
+        raise HTTPException(status_code=502, detail=str(e))
