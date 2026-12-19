@@ -1,4 +1,3 @@
-
 import os
 import requests
 from fastapi import FastAPI, HTTPException
@@ -32,6 +31,7 @@ def health():
 
 @app.get("/ltp")
 def get_ltp(exchange_segment: str, security_id: str):
+
     if not DHAN_CLIENT_ID or not DHAN_ACCESS_TOKEN:
         raise HTTPException(
             status_code=503,
@@ -57,11 +57,17 @@ def get_ltp(exchange_segment: str, security_id: str):
             json=payload,
             timeout=15
         )
-        response.raise_for_status()
+
+        if response.status_code != 200:
+            raise HTTPException(
+                status_code=response.status_code,
+                detail=response.text
+            )
+
         return response.json()
 
     except requests.RequestException as error:
         raise HTTPException(
             status_code=502,
-            detail=f"Dhan API error: {str(error)} | Response: {response.text}"
+            detail=str(error)
         )
